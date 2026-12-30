@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resepsi Pernikahan — Ikrm &amp; Fitrii</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Script (Great Vibes & Alex Brush) + Serif (Cormorant Garamond) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Great+Vibes&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#faf7f0',
+                        cream: '#f3ede0',
+                        charcoal: '#1c1c1c',
+                        charcoalSoft: '#2d2d2d',
+                        gold: '#b59449',
+                        goldLight: '#d4b872',
+                        goldDark: '#8c6e2f',
+                        sage: '#7d8c75',
+                    },
+                    fontFamily: {
+                        script: ['"Great Vibes"', '"Alex Brush"', 'cursive'],
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Pengaturan Dasar */
+        body {
+            background-color: #1c1c1c;
+            color: #1c1c1c;
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            overflow-x: hidden;
+        }
+
+        /* Kunci scroll sebelum tombol "Buka Undangan" diklik */
+        body.locked {
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        /* Pola Geometris Islami (Star Lattice) di sisi latar belakang */
+        .islamic-pattern {
+            background-color: #faf7f0;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%231c1c1c' stroke-width='0.9' stroke-opacity='0.2'%3E%3Cpath d='M40 0l11.7 28.3L80 40 51.7 51.7 40 80 28.3 51.7 0 40l28.3-11.7z'/%3E%3Cpath d='M40 12l8.2 19.8L68 40l-19.8 8.2L40 68l-8.2-19.8L12 40l19.8-8.2z' stroke='%23b59449' stroke-opacity='0.55'/%3E%3Ccircle cx='40' cy='40' r='5' fill='%231c1c1c' fill-opacity='0.14'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 72px 72px;
+        }
+
+        .islamic-pattern-dark {
+            background-color: #1c1c1c;
+            background-image: url("data:image/svg+xml,%3Csvg width='80' height='80' viewBox='0 0 80 80' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg stroke='%23b59449' stroke-width='0.8' stroke-opacity='0.22'%3E%3Cpath d='M40 0l11.7 28.3L80 40 51.7 51.7 40 80 28.3 51.7 0 40l28.3-11.7z'/%3E%3Cpath d='M40 14l7.6 18.4L66 40l-18.4 7.6L40 66l-7.6-18.4L14 40l18.4-7.6z' stroke='%23faf7f0' stroke-opacity='0.08'/%3E%3Ccircle cx='40' cy='40' r='3.5' fill='%23b59449' fill-opacity='0.2'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+            background-size: 72px 72px;
+        }
+
+        /* Fallback Latar Belakang Kubah agar teks hitam SELALU terbaca jelas */
+        .dome-card-surface {
+            background: linear-gradient(180deg, #fffdf9 0%, #f5efe2 100%);
+            border: 2px solid #b59449;
+            border-radius: 9999px 9999px 1.25rem 1.25rem;
+            box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.45);
+        }
+
+        /* ============================================
+           ANIMASI ZOOM-IN PER SESI (Scroll Reveal)
+           ============================================ */
+        .zoom-dome {
+            transform: scale(0.84);
+            opacity: 0;
+            transition: transform 1.15s cubic-bezier(0.22, 1, 0.36, 1), opacity 1s ease-out;
+            will-change: transform, opacity;
+        }
+
+        .zoom-content {
+            transform: scale(0.9) translateY(24px);
+            opacity: 0;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s, opacity 0.9s ease-out 0.15s;
+            will-change: transform, opacity;
+        }
+
+        .zoom-content-delay {
+            transform: scale(0.92) translateY(20px);
+            opacity: 0;
+            transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.32s, opacity 0.9s ease-out 0.32s;
+            will-change: transform, opacity;
+        }
+
+        .zoom-floral-tl {
+            transform: scale(0.55) translate(-18px, -18px) rotate(-10deg);
+            opacity: 0;
+            transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.22s, opacity 1.1s ease-out 0.22s;
+            will-change: transform, opacity;
+            transform-origin: top left;
+        }
+
+        .zoom-floral-tr {
+            transform: scale(0.55) translate(18px, -18px) rotate(10deg);
+            opacity: 0;
+            transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s, opacity 1.1s ease-out 0.25s;
+            will-change: transform, opacity;
+            transform-origin: top right;
+        }
+
+        .zoom-floral-bl {
+            transform: scale(0.55) translate(-18px, 18px) rotate(8deg);
+            opacity: 0;
+            transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.32s, opacity 1.1s ease-out 0.32s;
+            will-change: transform, opacity;
+            transform-origin: bottom left;
+        }
+
+        .zoom-floral-br {
+            transform: scale(0.55) translate(18px, 18px) rotate(-8deg);
+            opacity: 0;
+            transition: transform 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.35s, opacity 1.1s ease-out 0.35s;
+            will-change: transform, opacity;
+            transform-origin: bottom right;
+        }
+
+        /* Status Aktif Saat Sesi Masuk Layar */
+        section.in-view .zoom-dome {
+            transform: scale(1);
+            opacity: 1;
+        }
+
+        section.in-view .zoom-content,
+        section.in-view .zoom-content-delay {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        section.in-view .zoom-floral-tl,
+        section.in-view .zoom-floral-tr,
+        section.in-view .zoom-floral-bl,
+        section.in-view .zoom-floral-br {
+            transform: scale(1) translate(0, 0) rotate(0deg);
+            opacity: 1;
+        }
+
+        /* Efek mengambang lembut pada bunga setelah mekar */
+        @keyframes gentleSway {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.03) rotate(1.5deg); }
+        }
+
+        section.in-view .floral-sway {
+            animation: gentleSway 7s ease-in-out infinite 1.6s;
+        }
+
+        /* Efek kilau halus pada teks emas */
+        .gold-text-gradient {
+            background: linear-gradient(135deg, #8c6e2f 0%, #c9a857 48%, #7a5f26 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Divider Garis Emas */
+        .gold-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.75rem;
+        }
+        .gold-divider::before,
+        .gold-divider::after {
+            content: '';
+            height: 1px;
+            width: 56px;
+            background: linear-gradient(90deg, transparent, #b59449, transparent);
+        }
+
+        /* Transisi tombol elegan */
+        .btn-wedding {
+            background: linear-gradient(135deg, #b59449 0%, #8c6e2f 100%);
+            color: #faf7f0;
+            box-shadow: 0 8px 24px -6px rgba(181, 148, 73, 0.45);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, filter 0.25s ease;
+        }
+        .btn-wedding:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 28px -6px rgba(181, 148, 73, 0.6);
+            filter: brightness(1.05);
+        }
+        .btn-wedding:active {
+            transform: translateY(0) scale(0.98);
+        }
+
+        /* Toast notifikasi tanpa alert() */
+        #toast {
+            transition: opacity 0.35s ease, transform 0.35s ease;
+        }
+
+section{isolation:isolate}
+section.islamic-pattern,section.islamic-pattern-dark{background-image:none}
+.plx{position:absolute;left:0;right:0;top:-35%;bottom:-35%;z-index:-2;will-change:transform;pointer-events:none}
+.plx.islamic-pattern,.plx.islamic-pattern-dark{background-size:88px 88px}
+.orb{position:absolute;z-index:-1;pointer-events:none;color:#b59449;will-change:transform}
+.petal{position:fixed;top:0;left:0;z-index:40;width:12px;height:16px;border-radius:80% 0 80% 0;background:linear-gradient(135deg,#fff,#d4b872);pointer-events:none}
+.avatar{width:8.5rem;height:8.5rem;border-radius:50%;border:3px solid #b59449;overflow:hidden;cursor:pointer;animation:bob 5s ease-in-out infinite;transition:scale .3s}
+.avatar:hover,.avatar:focus-visible{scale:1.07}
+.avatar.hop{animation:hop .7s}
+.eyes{animation:blink 4s infinite;transform-origin:60px 57px}
+.glint{animation:glint 3s ease-in-out infinite}
+.dome-card-surface{translate:0 0;rotate:none}
+@keyframes bob{50%{translate:0 -6px}}
+@keyframes hop{30%{translate:0 -16px;rotate:-6deg}60%{rotate:5deg}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes glint{50%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+#intro{position:fixed;inset:0;z-index:100;overflow:hidden;display:grid;place-items:center}
+.tirai{position:absolute;top:0;bottom:0;width:51%;background:repeating-linear-gradient(90deg,#4a1620 0 18px,#74283a 34px,#4a1620 52px);box-shadow:0 0 30px #0008;transition:transform 2s cubic-bezier(.7,0,.25,1)}
+.tirai.l{left:0;border-right:3px solid #d4b872;transform-origin:left}.tirai.r{right:0;border-left:3px solid #d4b872;transform-origin:right}
+#intro.buka .tirai.l{transform:translateX(-101%) scaleX(.6)}#intro.buka .tirai.r{transform:translateX(101%) scaleX(.6)}
+.amplop{position:relative;width:min(86vw,340px);height:220px;margin-top:90px;perspective:900px;transition:opacity .7s,translate .7s}
+#intro.buka .amplop,#intro.buka .petunjuk{opacity:0;translate:0 80px;pointer-events:none}
+.amplop>*{position:absolute}
+.am-back{inset:0;background:#cdb98c;border-radius:8px;box-shadow:0 18px 40px #0007}
+.surat{left:5%;right:5%;top:10px;height:200px;z-index:2;background:#fffdf7;border:1px solid #b59449;outline:4px solid #fffdf7;border-radius:4px;text-align:center;padding-top:18px;color:#1c1c1c;transition:transform 1.3s .6s cubic-bezier(.3,.8,.3,1)}
+.am-front{inset:0;z-index:3;background:linear-gradient(#efe3c4,#e2d0a4);clip-path:polygon(0 0,50% 56%,100% 0,100% 100%,0 100%);border-radius:0 0 8px 8px}
+.flap{left:0;right:0;top:0;height:128px;z-index:4;background:#dcc995;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transition:transform .7s,z-index 0s .35s}
+.segel{left:50%;top:90px;z-index:5;width:76px;height:76px;margin-left:-38px;border-radius:46% 54% 50% 50%/52% 47% 53% 48%;background:radial-gradient(circle at 35% 30%,#c0463f,#7c1418 70%);color:#f3d9a0;border:0;box-shadow:0 4px 10px #0008,inset 0 0 0 7px #0002;font:28px 'Great Vibes',cursive;cursor:pointer;animation:denyut 1.8s ease-in-out infinite;transition:opacity .4s,scale .4s}
+@keyframes denyut{50%{transform:scale(1.09)}}
+.terbuka .flap{transform:rotateX(180deg);z-index:1}
+.terbuka .surat{transform:translateY(-135px)}
+.terbuka .segel{opacity:0;scale:1.8;pointer-events:none}
+.petunjuk{position:absolute;bottom:9%;color:#f3ede0;letter-spacing:.2em;font-size:14px;transition:.5s}
+.alat{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top,0px));z-index:110;display:flex;gap:8px}
+.alat button{width:44px;height:44px;border-radius:50%;background:#1c1c1ccc;color:#f3d9a0;border:1px solid #b59449;font-size:18px;cursor:pointer}
+body.dark section{color:#f3ede0}
+body.dark section.islamic-pattern{background-color:#141414}
+body.dark .plx.islamic-pattern{filter:invert(.93) hue-rotate(180deg)}
+body.dark .dome-card-surface{background:linear-gradient(180deg,#2a2722,#1d1b18);color:#f3ede0}
+body.dark .bg-white,body.dark .bg-white\/90{background-color:#2a2722}
+body.dark .text-charcoal,body.dark .text-charcoalSoft{color:#f3ede0}
+body.dark .text-goldDark{color:#d4b872}
+body.dark .border-charcoal\/80{border-color:#b59449}
+body.dark .gold-text-gradient{filter:brightness(1.45)}
+    </style>
+</head>
+<body class="locked antialiased selection:bg-gold/30 selection:text-charcoal">
+
+    <!-- Definisi SVG Reusable: Bunga Lily, Peony, dan Anggrek -->
+    <svg xmlns="http://www.w3.org/2000/svg" class="hidden" aria-hidden="true">
+        <defs>
+            <radialGradient id="petalCream" cx="50%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="70%" stop-color="#faf5e8"/>
+                <stop offset="100%" stop-color="#e7dcc4"/>
+            </radialGradient>
+            <radialGradient id="petalLily" cx="50%" cy="50%" r="65%">
+                <stop offset="0%" stop-color="#fffdf8"/>
+                <stop offset="65%" stop-color="#f5efe0"/>
+                <stop offset="100%" stop-color="#dcd4ba"/>
+            </radialGradient>
+            <radialGradient id="petalOrchid" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="75%" stop-color="#f9f3e6"/>
+                <stop offset="100%" stop-color="#dfd0b2"/>
+            </radialGradient>
+            <linearGradient id="leafSage" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#9aad8e"/>
+                <stop offset="100%" stop-color="#607058"/>
+            </linearGradient>
+            <linearGradient id="goldStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#d4b872"/>
+                <stop offset="50%" stop-color="#b59449"/>
+                <stop offset="100%" stop-color="#8c6e2f"/>
+            </linearGradient>
+        </defs>
+
+        <!-- Buket Sudut Kanan/Kiri: Peony, Lily, dan Anggrek -->
+        <g id="floral-cluster-rich">
+            <path d="M10,180 Q45,120 115,65 Q155,35 215,15" fill="none" stroke="url(#goldStroke)" stroke-width="1.4" opacity="0.8"/>
+            <path d="M35,135 Q85,125 145,132" fill="none" stroke="url(#goldStroke)" stroke-width="1.1" opacity="0.7"/>
+            <path d="M75,95 Q95,55 125,22" fill="none" stroke="url(#goldStroke)" stroke-width="1.1" opacity="0.7"/>
+
+            <path d="M22,155 Q5,125 28,108 Q50,128 22,155 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.9"/>
+            <path d="M55,115 Q35,80 65,68 Q85,95 55,115 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.88"/>
+            <path d="M115,75 Q110,38 145,35 Q150,65 115,75 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.9"/>
+            <path d="M90,115 Q125,105 142,135 Q108,145 90,115 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.82"/>
+            <path d="M150,48 Q182,30 198,55 Q172,72 150,48 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.85"/>
+            <path d="M40,165 Q70,152 88,175 Q60,188 40,165 Z" fill="url(#leafSage)" stroke="#4f5e48" stroke-width="0.6" opacity="0.78"/>
+
+            <path d="M165,25 Q185,5 210,10 Q198,32 165,25 Z" fill="none" stroke="url(#goldStroke)" stroke-width="1"/>
+            <path d="M12,115 Q-2,95 10,75 Q26,92 12,115 Z" fill="none" stroke="url(#goldStroke)" stroke-width="1"/>
+
+            <!-- Lily -->
+            <g transform="translate(88, 62) rotate(-25) scale(0.95)">
+                <path d="M0,0 C-18,-22 -14,-52 0,-64 C14,-52 18,-22 0,0 Z" fill="url(#petalLily)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,0 C22,-18 52,-14 64,0 C52,14 22,18 0,0 Z" fill="url(#petalLily)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,0 C18,22 14,52 0,64 C-14,52 -18,22 0,0 Z" fill="url(#petalLily)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,0 C-22,18 -52,14 -64,0 C-52,-14 -22,-18 0,0 Z" fill="url(#petalLily)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,0 C15,-12 36,-32 42,-42 C24,-34 10,-18 0,0 Z" fill="#fffdf8" stroke="#c8b073" stroke-width="0.6"/>
+                <path d="M0,0 C-15,12 -36,32 -42,42 C-24,34 -10,18 0,0 Z" fill="#fffdf8" stroke="#c8b073" stroke-width="0.6"/>
+                <line x1="0" y1="0" x2="-10" y2="-18" stroke="#9a7a33" stroke-width="1"/>
+                <line x1="0" y1="0" x2="12" y2="-16" stroke="#9a7a33" stroke-width="1"/>
+                <line x1="0" y1="0" x2="4" y2="18" stroke="#9a7a33" stroke-width="1"/>
+                <ellipse cx="-10" cy="-19" rx="2.5" ry="1.3" fill="#b59449"/>
+                <ellipse cx="12" cy="-17" rx="2.5" ry="1.3" fill="#b59449"/>
+                <ellipse cx="4" cy="19" rx="2.5" ry="1.3" fill="#b59449"/>
+                <circle cx="0" cy="0" r="3" fill="#8fa37e"/>
+            </g>
+
+            <!-- Peony -->
+            <g transform="translate(148, 108) scale(1.02)">
+                <circle cx="-18" cy="-12" r="22" fill="url(#petalCream)" stroke="#c7b58d" stroke-width="0.7"/>
+                <circle cx="18" cy="-10" r="22" fill="url(#petalCream)" stroke="#c7b58d" stroke-width="0.7"/>
+                <circle cx="14" cy="18" r="22" fill="url(#petalCream)" stroke="#c7b58d" stroke-width="0.7"/>
+                <circle cx="-14" cy="18" r="22" fill="url(#petalCream)" stroke="#c7b58d" stroke-width="0.7"/>
+                <circle cx="0" cy="-22" r="20" fill="url(#petalCream)" stroke="#c7b58d" stroke-width="0.7"/>
+                <path d="M-24,-2 C-20,-22 0,-28 18,-16 C28,-6 24,18 6,22 C-16,26 -26,12 -24,-2 Z" fill="#fffcf5" stroke="#c8b073" stroke-width="0.7"/>
+                <path d="M-16,4 C-12,-14 6,-18 16,-4 C22,8 8,20 -8,14 C-16,10 -18,8 -16,4 Z" fill="#f7f0e1" stroke="#b59449" stroke-width="0.6"/>
+                <path d="M-10,-2 C-6,-10 8,-10 10,0 C12,10 -4,12 -10,2 Z" fill="#ffffff" stroke="#b59449" stroke-width="0.6"/>
+                <circle cx="0" cy="0" r="6" fill="#d4b872" opacity="0.85"/>
+                <circle cx="-2" cy="-2" r="1.5" fill="#8c6e2f"/>
+                <circle cx="3" cy="-1" r="1.4" fill="#8c6e2f"/>
+                <circle cx="0" cy="3" r="1.5" fill="#8c6e2f"/>
+            </g>
+
+            <!-- Anggrek -->
+            <g transform="translate(185, 42) rotate(18) scale(0.75)">
+                <ellipse cx="0" cy="-22" rx="14" ry="20" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="-24" cy="-4" rx="22" ry="15" transform="rotate(-18 -24 -4)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="24" cy="-4" rx="22" ry="15" transform="rotate(18 24 -4)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="-14" cy="18" rx="12" ry="16" transform="rotate(28 -14 18)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="14" cy="18" rx="12" ry="16" transform="rotate(-28 14 18)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,-2 C-9,2 -10,14 0,18 C10,14 9,2 0,-2 Z" fill="#d4b872" stroke="#8c6e2f" stroke-width="0.7"/>
+                <circle cx="0" cy="3" r="3" fill="#faf7f0"/>
+            </g>
+
+            <g transform="translate(46, 148) rotate(-32) scale(0.68)">
+                <ellipse cx="0" cy="-22" rx="14" ry="20" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="-24" cy="-4" rx="22" ry="15" transform="rotate(-18 -24 -4)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="24" cy="-4" rx="22" ry="15" transform="rotate(18 24 -4)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="-14" cy="18" rx="12" ry="16" transform="rotate(28 -14 18)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <ellipse cx="14" cy="18" rx="12" ry="16" transform="rotate(-28 14 18)" fill="url(#petalOrchid)" stroke="#b59449" stroke-width="0.8"/>
+                <path d="M0,-2 C-9,2 -10,14 0,18 C10,14 9,2 0,-2 Z" fill="#d4b872" stroke="#8c6e2f" stroke-width="0.7"/>
+                <circle cx="0" cy="3" r="3" fill="#faf7f0"/>
+            </g>
+
+            <circle cx="118" cy="24" r="4.5" fill="#ffffff" stroke="#b59449" stroke-width="0.7"/>
+            <circle cx="130" cy="18" r="3.5" fill="#faf5e8" stroke="#b59449" stroke-width="0.6"/>
+            <circle cx="28" cy="96" r="4" fill="#ffffff" stroke="#b59449" stroke-width="0.7"/>
+            <circle cx="195" cy="96" r="4.5" fill="#ffffff" stroke="#b59449" stroke-width="0.7"/>
+            <circle cx="182" cy="126" r="3.5" fill="#d4b872" opacity="0.7"/>
+            <circle cx="95" cy="148" r="3" fill="#d4b872" opacity="0.75"/>
+        </g>
+    </svg>
+
+    <!-- ==========================================
+         SESI 1: COVER / HERO (Layar Pembuka)
+         ========================================== -->
+    <section id="cover" class="relative min-h-screen w-full islamic-pattern flex items-center justify-center overflow-hidden px-4 py-10 in-view">
+        <div class="pointer-events-none absolute inset-3 sm:inset-5 border-2 border-charcoal/80 rounded-2xl"></div>
+        <div class="pointer-events-none absolute inset-4 sm:inset-6 border border-gold/70 rounded-xl"></div>
+
+        <!-- Kontainer Kubah dengan Background Solid Ivory/Cream -->
+        <div class="zoom-dome dome-card-surface relative w-full max-w-md sm:max-w-lg min-h-[580px] sm:min-h-[650px] flex flex-col items-center justify-center px-6 py-16">
+            <!-- Rangkaian Bunga Sudut -->
+            <svg viewBox="0 0 220 200" class="zoom-floral-tr floral-sway absolute -top-4 -right-5 sm:-right-8 w-40 sm:w-52 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, 1) translate(-220, 0)"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-bl floral-sway absolute -bottom-4 -left-5 sm:-left-8 w-40 sm:w-52 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(1, -1) translate(0, -200)"/>
+            </svg>
+
+            <!-- Isi Teks Cover -->
+            <div class="relative z-20 text-center flex flex-col items-center">
+                <div class="zoom-content w-16 h-16 sm:w-20 sm:h-20 rounded-full border-2 border-gold flex items-center justify-center mb-4 bg-white shadow-sm">
+                    <span class="font-script text-2xl sm:text-3xl gold-text-gradient tracking-wider">I&amp;F</span>
+                </div>
+
+                <p class="zoom-content uppercase tracking-[0.28em] text-xs sm:text-sm font-bold text-charcoal mb-3">
+                    Resepsi Pernikahan
+                </p>
+
+                <h1 class="zoom-content font-script text-6xl sm:text-7xl md:text-8xl gold-text-gradient leading-[1.08] py-2 drop-shadow-sm">
+                    Ikrm
+                    <span class="block text-4xl sm:text-5xl my-1">&amp;</span>
+                    Fitrii
+                </h1>
+
+                <div class="zoom-content-delay gold-divider my-5">
+                    <span class="w-2 h-2 rotate-45 bg-gold inline-block"></span>
+                </div>
+
+                <p class="zoom-content-delay text-lg sm:text-xl font-bold tracking-widest text-charcoal uppercase">
+                    14 Maret 2027
+                </p>
+                <p class="zoom-content-delay text-sm sm:text-base text-charcoalSoft mt-1 mb-7 italic font-medium">
+                    Jl. Cendana No. 4 Alliritengae, Turikale,<br>Kabupaten Maros
+                </p>
+
+                <button id="open-invitation-btn" type="button" class="zoom-content-delay btn-wedding rounded-full px-8 py-3.5 text-sm sm:text-base font-semibold tracking-widest uppercase flex items-center gap-2.5 cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                    </svg>
+                    Buka Undangan
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SESI 2: SALAM & KUTIPAN AYAT + DOA
+         ========================================== -->
+    <section id="ayat" class="relative min-h-screen w-full islamic-pattern-dark flex items-center justify-center overflow-hidden px-4 py-20">
+        <div class="pointer-events-none absolute inset-4 border border-gold/30 rounded-2xl"></div>
+
+        <div class="zoom-dome dome-card-surface relative w-full max-w-md sm:max-w-lg min-h-[560px] flex flex-col items-center justify-center px-8 py-16">
+            <svg viewBox="0 0 220 200" class="zoom-floral-tl floral-sway absolute -top-4 -left-5 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-br floral-sway absolute -bottom-4 -right-5 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, -1) translate(-220, -200)"/>
+            </svg>
+
+            <div class="relative z-20 text-center px-2">
+                <p class="zoom-content uppercase tracking-[0.2em] text-xs text-goldDark font-bold mb-1">
+                    Assalamu&rsquo;alaikum Warahmatullahi Wabarakatuh
+                </p>
+                <h2 class="zoom-content font-script text-5xl sm:text-6xl gold-text-gradient mb-4">
+                    Ayat &amp; Doa
+                </h2>
+
+                <div class="zoom-content-delay gold-divider mb-5">
+                    <span class="w-1.5 h-1.5 rotate-45 bg-gold inline-block"></span>
+                </div>
+
+                <p class="zoom-content-delay text-base sm:text-lg leading-relaxed text-charcoal italic font-semibold">
+                    &ldquo;Dan di antara tanda-tanda kekuasaan-Nya ialah Dia menciptakan untukmu isteri-isteri dari jenismu sendiri, supaya kamu cenderung dan merasa tenteram kepadanya, dan dijadikan-Nya di antaramu rasa kasih dan sayang.&rdquo;
+                </p>
+                <p class="zoom-content-delay mt-3 text-xs sm:text-sm font-bold tracking-widest uppercase text-goldDark">
+                    — QS. Ar-Rum : 21 —
+                </p>
+
+                <div class="zoom-content-delay mt-6 pt-5 border-t border-gold/40">
+                    <p class="text-sm sm:text-base font-bold text-charcoal italic">
+                        &ldquo;Barakallahu laka wa baraka &lsquo;alaika wa jama&rsquo;a bainakuma fi khair.&rdquo;
+                    </p>
+                    <p class="text-xs sm:text-sm text-charcoalSoft mt-1.5 leading-relaxed font-medium">
+                        Semoga Allah memberkahimu di waktu bahagia dan memberkahimu di waktu susah, serta mengumpulkan kalian berdua dalam kebaikan.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SESI 3: PROFIL MEMPELAI
+         ========================================== -->
+    <section id="mempelai" class="relative min-h-screen w-full islamic-pattern flex items-center justify-center overflow-hidden px-4 py-20">
+        <div class="zoom-dome dome-card-surface relative w-full max-w-2xl min-h-[680px] flex flex-col items-center justify-center px-6 sm:px-12 py-20">
+            <svg viewBox="0 0 220 200" class="zoom-floral-tl floral-sway absolute -top-4 -left-5 sm:-left-8 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-tr floral-sway absolute -top-4 -right-5 sm:-right-8 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, 1) translate(-220, 0)"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-bl floral-sway absolute -bottom-4 -left-5 sm:-left-8 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(1, -1) translate(0, -200)"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-br floral-sway absolute -bottom-4 -right-5 sm:-right-8 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, -1) translate(-220, -200)"/>
+            </svg>
+
+            <div class="relative z-20 text-center w-full max-w-md mx-auto">
+                <p class="zoom-content uppercase tracking-[0.25em] text-xs font-bold text-charcoal mb-1">
+                    Bismillahirrahmanirrahim
+                </p>
+                <h2 class="zoom-content font-script text-5xl sm:text-6xl gold-text-gradient mb-3">
+                    Mempelai
+                </h2>
+                <p class="zoom-content text-sm sm:text-base text-charcoalSoft leading-relaxed mb-7 font-medium">
+                    Dengan memohon rahmat dan ridho Allah SWT, kami bermaksud menyelenggarakan pernikahan putra-putri kami:
+                </p>
+
+                <!-- Mempelai Pria -->
+                <div class="zoom-content-delay bg-white/90 border border-gold/50 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col items-center">
+                    <button type="button" class="avatar mb-3" aria-label="Ilustrasi mempelai pria"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#e9dfc8"/><path d="M18 120c3-26 20-34 42-34s39 8 42 34z" fill="#f6f1e4"/><path d="M50 72h20v18q-10 9-20 0z" fill="#edc9ae"/>
+<ellipse cx="33" cy="57" rx="5" ry="7" fill="#f6d7c0"/><ellipse cx="87" cy="57" rx="5" ry="7" fill="#f6d7c0"/>
+<path d="M34 42h52v18c0 17-12 26-26 26S34 77 34 60z" fill="#fbe0cc"/>
+<path d="M33 45l3-27q24-9 48 0l3 27q-27-7-54 0z" fill="#141414"/><path d="M36 37q24-6 48 0" stroke="#b59449" stroke-width="1.2" fill="none"/>
+<g fill="#111"><rect x="39" y="50" width="18" height="12" rx="5"/><rect x="63" y="50" width="18" height="12" rx="5"/></g><path d="M57 54q3-3 6 0M39 54l-6-1M81 54l6-1" stroke="#111" stroke-width="2" fill="none"/>
+<path class="glint" d="M43 59l6-7M67 59l6-7" stroke="#fff" stroke-width="1.5" opacity=".6"/>
+<path d="M51 73q9 7 18 0" stroke="#a4574a" stroke-width="2" fill="none" stroke-linecap="round"/></svg></button>
+                    <p class="uppercase tracking-[0.2em] text-[11px] font-bold text-goldDark mb-1">Mempelai Pria</p>
+                    <h3 class="font-script text-4xl sm:text-5xl gold-text-gradient leading-tight py-1">
+                        Dzuljalaali Wal Ikram
+                    </h3>
+                    <p class="text-sm font-bold text-charcoal tracking-wide mb-2">(&nbsp;Ikrm&nbsp;)</p>
+                    <p class="text-sm sm:text-base text-charcoalSoft leading-snug">
+                        Putra kedelapan dari<br>
+                        <span class="font-bold text-charcoal">Bapak Drs. H. Zainal Abidin Nur</span><br>
+                        <span class="font-bold text-charcoal">&amp; Ibu Drs. Hj. Nurliah Nurdin (Almarhumah)</span>
+                    </p>
+                </div>
+
+                <div class="zoom-content-delay font-script text-4xl sm:text-5xl text-gold my-2.5">&amp;</div>
+
+                <!-- Mempelai Wanita -->
+                <div class="zoom-content-delay bg-white/90 border border-gold/50 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col items-center">
+                    <button type="button" class="avatar mb-3" aria-label="Ilustrasi mempelai wanita bercadar"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="60" fill="#e9dfc8"/><path d="M12 120c8-24 14-40 16-64C30 28 43 14 60 14s30 14 32 42c2 24 8 40 16 64z" fill="#2b2430"/>
+<path d="M36 52q2-23 24-23t24 23q-24-8-48 0z" fill="#3d3344"/><path d="M36 52q24-8 48 0v11q-24 6-48 0z" fill="#fbe0cc"/>
+<g class="eyes" fill="#1c1c1c"><ellipse cx="49" cy="57" rx="3.6" ry="2.8"/><ellipse cx="71" cy="57" rx="3.6" ry="2.8"/></g>
+<path d="M43 52q6-4 12-1M65 51q6-3 12 1" stroke="#2b1a10" stroke-width="1.5" fill="none"/>
+<path d="M35 63q25 7 50 0l3 33q-28 18-56 0z" fill="#1e1922"/><path d="M36 50q24-8 48 0" stroke="#d4b872" stroke-width="2" fill="none"/></svg></button>
+                    <p class="uppercase tracking-[0.2em] text-[11px] font-bold text-goldDark mb-1">Mempelai Wanita</p>
+                    <h3 class="font-script text-4xl sm:text-5xl gold-text-gradient leading-tight py-1">
+                        Nur Fitri Ramadhani
+                    </h3>
+                    <p class="text-sm font-bold text-charcoal tracking-wide mb-2">(&nbsp;Fitrii&nbsp;)</p>
+                    <p class="text-sm sm:text-base text-charcoalSoft leading-snug">
+                        Putri pertama dari<br>
+                        <span class="font-bold text-charcoal">Bapak Zainuddin &amp; Ibu Muawanah</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ==========================================
+         SESI 4: DETAIL ACARA (AKAD & WALIMAH)
+         ========================================== -->
+    <section id="acara" class="relative min-h-screen w-full islamic-pattern-dark flex items-center justify-center overflow-hidden px-4 py-20">
+        <div class="pointer-events-none absolute inset-4 border border-gold/30 rounded-2xl"></div>
+
+        <div class="zoom-dome dome-card-surface relative w-full max-w-md sm:max-w-lg min-h-[620px] flex flex-col items-center justify-center px-6 py-16">
+            <svg viewBox="0 0 220 200" class="zoom-floral-tr floral-sway absolute -top-4 -right-5 w-40 sm:w-48 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, 1) translate(-220, 0)"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-bl floral-sway absolute -bottom-4 -left-5 w-40 sm:w-48 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(1, -1) translate(0, -200)"/>
+            </svg>
+
+            <div class="relative z-20 text-center w-full px-3">
+                <p class="zoom-content uppercase tracking-[0.26em] text-xs font-bold text-goldDark mb-1">
+                    Save The Date
+                </p>
+                <h2 class="zoom-content font-script text-5xl sm:text-6xl gold-text-gradient mb-4">
+                    Rangkaian Acara
+                </h2>
+
+                <p class="zoom-content-delay text-2xl sm:text-3xl font-bold mb-4">Minggu, 14 Maret 2027</p>
+<div class="zoom-content-delay space-y-3 mb-4"><div class="bg-white/90 border border-gold/50 rounded-2xl p-4 shadow-sm">
+<p class="font-script text-3xl gold-text-gradient">Akad Nikah</p>
+<p class="text-base font-bold">Sabtu, 13 Maret 2027</p><p class="text-lg font-bold text-goldDark">10.00 WITA</p><p class="text-base">Jl. Darul Istiqamah</p>
+<a class="inline-block mt-2 text-sm font-bold underline underline-offset-4 text-goldDark" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Jl.+Darul+Istiqamah+Maros">Buka peta</a></div><div class="bg-white/90 border border-gold/50 rounded-2xl p-4 shadow-sm">
+<p class="font-script text-3xl gold-text-gradient">Resepsi Pernikahan</p>
+<p class="text-base font-bold">Minggu, 14 Maret 2027</p><p class="text-lg font-bold text-goldDark">11.00 WITA</p><p class="text-base">Jl. Cendana No. 4</p>
+<a class="inline-block mt-2 text-sm font-bold underline underline-offset-4 text-goldDark" target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/search/?api=1&query=Jl.+Cendana+No.+4+Alliritengae+Turikale+Maros">Buka peta</a></div></div>
+<p class="zoom-content-delay text-sm italic">Menghitung hari menuju akad nikah</p>
+<div class="zoom-content-delay grid grid-cols-4 gap-2 sm:gap-3 my-5" id="countdown">
+                    <div class="bg-charcoal text-ivory rounded-xl py-2.5 px-1 border border-gold/60">
+                        <span id="cd-days" class="block text-xl sm:text-2xl font-bold text-goldLight">00</span>
+                        <span class="block text-[10px] uppercase tracking-wider opacity-90">Hari</span>
+                    </div>
+                    <div class="bg-charcoal text-ivory rounded-xl py-2.5 px-1 border border-gold/60">
+                        <span id="cd-hours" class="block text-xl sm:text-2xl font-bold text-goldLight">00</span>
+                        <span class="block text-[10px] uppercase tracking-wider opacity-90">Jam</span>
+                    </div>
+                    <div class="bg-charcoal text-ivory rounded-xl py-2.5 px-1 border border-gold/60">
+                        <span id="cd-minutes" class="block text-xl sm:text-2xl font-bold text-goldLight">00</span>
+                        <span class="block text-[10px] uppercase tracking-wider opacity-90">Menit</span>
+                    </div>
+                    <div class="bg-charcoal text-ivory rounded-xl py-2.5 px-1 border border-gold/60">
+                        <span id="cd-seconds" class="block text-xl sm:text-2xl font-bold text-goldLight">00</span>
+                        <span class="block text-[10px] uppercase tracking-wider opacity-90">Detik</span>
+                    </div>
+                </div>
+
+                <div class="zoom-content-delay flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                    
+                    <button id="add-calendar-btn" type="button"
+                            class="w-full sm:w-auto rounded-full px-5 py-2.5 text-xs sm:text-sm font-semibold tracking-wider uppercase border-2 border-goldDark text-charcoal hover:bg-goldDark hover:text-ivory transition-colors cursor-pointer flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                        </svg>
+                        Simpan ke Kalender
+                    </button>
+                </div>
+                <button id="copy-address-btn" type="button"
+                        class="zoom-content-delay mt-3 text-xs font-bold tracking-widest uppercase text-goldDark underline underline-offset-4 hover:text-charcoal cursor-pointer">
+                    Salin Alamat Resepsi
+                </button>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- ==========================================
+         SESI 6: ADAB MENGHADIRI WALIMAH
+         ========================================== -->
+    <section id="adab" class="relative min-h-screen w-full islamic-pattern-dark flex items-center justify-center overflow-hidden px-4 py-20">
+        <div class="pointer-events-none absolute inset-4 border border-gold/30 rounded-2xl"></div>
+
+        <div class="zoom-dome dome-card-surface relative w-full max-w-md sm:max-w-lg min-h-[580px] flex flex-col items-center justify-center px-6 sm:px-10 py-16">
+            <svg viewBox="0 0 220 200" class="zoom-floral-tr floral-sway absolute -top-4 -right-5 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, 1) translate(-220, 0)"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-bl floral-sway absolute -bottom-4 -left-5 w-36 sm:w-44 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(1, -1) translate(0, -200)"/>
+            </svg>
+
+            <div class="relative z-20 w-full">
+                <div class="text-center mb-5">
+                    <p class="zoom-content uppercase tracking-[0.25em] text-xs font-bold text-goldDark mb-1">
+                        Pengingat Santun
+                    </p>
+                    <h2 class="zoom-content font-script text-5xl sm:text-6xl gold-text-gradient">
+                        Adab Walimah
+                    </h2>
+                </div>
+
+                <ul class="zoom-content-delay space-y-3 text-left">
+                    <li class="flex items-start gap-3 bg-white/90 border border-gold/40 rounded-xl p-3.5 shadow-sm">
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-charcoal text-goldLight flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                        </span>
+                        <p class="text-sm sm:text-base text-charcoal leading-snug">
+                            <strong>Berpakaian Sopan:</strong> Memakai busana yang sopan dan menutup aurat.
+                        </p>
+                    </li>
+                    <li class="flex items-start gap-3 bg-white/90 border border-gold/40 rounded-xl p-3.5 shadow-sm">
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-charcoal text-goldLight flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </span>
+                        <p class="text-sm sm:text-base text-charcoal leading-snug">
+                            <strong>Waktu Salat:</strong> Memperhatikan waktu salat dan menjaga ketertiban selama acara.
+                        </p>
+                    </li>
+                    
+                    <li class="flex items-start gap-3 bg-white/90 border border-gold/40 rounded-xl p-3.5 shadow-sm">
+                        <span class="shrink-0 w-8 h-8 rounded-full bg-charcoal text-goldLight flex items-center justify-center">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                            </svg>
+                        </span>
+                        <p class="text-sm sm:text-base text-charcoal leading-snug">
+                            <strong>Adab &amp; Doa:</strong> Menjaga adab makan dan minum serta mendoakan keberkahan untuk kedua mempelai.
+                        </p>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+    
+
+    <!-- ==========================================
+         SESI 8: PENUTUP & TURUT MENGUNDANG
+         ========================================== -->
+    <section id="penutup" class="relative min-h-screen w-full islamic-pattern-dark flex items-center justify-center overflow-hidden px-4 py-20">
+        <div class="pointer-events-none absolute inset-3 sm:inset-5 border-2 border-charcoal/80 rounded-2xl"></div>
+        <div class="pointer-events-none absolute inset-4 sm:inset-6 border border-gold/70 rounded-xl"></div>
+
+        <div class="zoom-dome dome-card-surface relative w-full max-w-md sm:max-w-lg min-h-[560px] flex flex-col items-center justify-center px-8 py-16">
+            <svg viewBox="0 0 220 200" class="zoom-floral-tl floral-sway absolute -top-4 -left-5 w-40 sm:w-48 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich"/>
+            </svg>
+            <svg viewBox="0 0 220 200" class="zoom-floral-br floral-sway absolute -bottom-4 -right-5 w-40 sm:w-48 h-auto pointer-events-none z-10">
+                <use href="#floral-cluster-rich" transform="scale(-1, -1) translate(-220, -200)"/>
+            </svg>
+
+            <div class="relative z-20 text-center">
+                <p class="zoom-content uppercase tracking-[0.26em] text-xs font-bold text-goldDark mb-2">
+                    Terima Kasih
+                </p>
+                <h2 class="zoom-content font-script text-5xl sm:text-6xl gold-text-gradient mb-4">
+                    Doa &amp; Restu
+                </h2>
+
+                <p class="zoom-content-delay text-sm sm:text-base text-charcoalSoft leading-relaxed mb-4 font-medium">
+                    Merupakan suatu kehormatan dan kebahagiaan bagi kami apabila Bapak/Ibu/Saudara/i berkenan hadir untuk memberikan doa restu kepada kedua mempelai.
+                </p>
+
+                <p class="zoom-content-delay text-xs sm:text-sm font-bold text-charcoal italic mb-4">
+                    Wassalamu&rsquo;alaikum Warahmatullahi Wabarakatuh
+                </p>
+
+                <div class="zoom-content-delay gold-divider my-4">
+                    <span class="w-2 h-2 rotate-45 bg-gold inline-block"></span>
+                </div>
+
+                <p class="zoom-content-delay font-script text-5xl sm:text-6xl gold-text-gradient leading-tight mb-5">
+                    Ikrm &amp; Fitrii
+                </p>
+
+                <div class="zoom-content-delay bg-white/90 border border-gold/50 rounded-2xl p-4 text-center">
+                    <p class="uppercase tracking-[0.2em] text-[11px] font-bold text-goldDark mb-1.5">Turut Mengundang</p>
+                    <p class="text-xs sm:text-sm text-charcoal leading-relaxed font-medium">
+                        Keluarga Besar Bapak Drs. H. Zainal Abidin Nur<br>
+                        &amp; Almarhumah Ibu Drs. Hj. Nurliah Nurdin
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Notifikasi Toast (pengganti alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-charcoal text-ivory border border-gold px-5 py-2.5 rounded-full text-sm shadow-xl opacity-0 pointer-events-none translate-y-4">
+        Alamat berhasil disalin!
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const openBtn = document.getElementById('open-invitation-btn');
+            const ayatSection = document.getElementById('ayat');
+
+            openBtn.addEventListener('click', () => {
+                document.body.classList.remove('locked');
+                ayatSection.scrollIntoView({ behavior: 'smooth' });
+            });
+
+            const sections = document.querySelectorAll('section');
+            const observerOptions = {
+                root: null,
+                threshold: 0.22
+            };
+
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('in-view');
+                    } else if (entry.target.id !== 'cover') {
+                        entry.target.classList.remove('in-view');
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach((sec) => sectionObserver.observe(sec));
+
+            const cdDays = document.getElementById('cd-days');
+            const cdHours = document.getElementById('cd-hours');
+            const cdMinutes = document.getElementById('cd-minutes');
+            const cdSeconds = document.getElementById('cd-seconds');
+
+            const weddingDate = new Date('2027-03-13T10:00:00+08:00');
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const diff = weddingDate.getTime() - now;
+
+                if (diff <= 0) {
+                    cdDays.textContent = '00';
+                    cdHours.textContent = '00';
+                    cdMinutes.textContent = '00';
+                    cdSeconds.textContent = '00';
+                    return;
+                }
+
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                cdDays.textContent = String(days).padStart(2, '0');
+                cdHours.textContent = String(hours).padStart(2, '0');
+                cdMinutes.textContent = String(minutes).padStart(2, '0');
+                cdSeconds.textContent = String(seconds).padStart(2, '0');
+            }
+
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            const copyBtn = document.getElementById('copy-address-btn');
+            const toast = document.getElementById('toast');
+
+            function showToast(msg) {
+                toast.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-4');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                    toast.classList.add('opacity-0', 'translate-y-4');
+                }, 2600);
+            }
+
+            copyBtn.addEventListener('click', () => {
+                const address = 'Jl. Cendana No. 4 Alliritengae, Turikale, Kabupaten Maros';
+                const tempInput = document.createElement('textarea');
+                tempInput.value = address;
+                document.body.appendChild(tempInput);
+                tempInput.select();
+                try {
+                    document.execCommand('copy');
+                    showToast('Alamat berhasil disalin!');
+                } catch (err) {
+                    showToast('Gagal menyalin alamat.');
+                }
+                document.body.removeChild(tempInput);
+            });
+
+            const calendarBtn = document.getElementById('add-calendar-btn');
+            calendarBtn.addEventListener('click', () => {
+                const icsContent = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Ikrm & Fitrii//ID','BEGIN:VEVENT','UID:akad@ikrm-fitrii','DTSTAMP:20261230T000000Z','DTSTART:20270313T020000Z','SUMMARY:Akad Nikah Ikrm & Fitrii','LOCATION:Jl. Darul Istiqamah','END:VEVENT','BEGIN:VEVENT','UID:resepsi@ikrm-fitrii','DTSTAMP:20261230T000000Z','DTSTART:20270314T030000Z','SUMMARY:Resepsi Pernikahan Ikrm & Fitrii','LOCATION:Jl. Cendana No. 4\\, Alliritengae\\, Turikale\\, Maros','END:VEVENT','END:VCALENDAR'].join('\r\n');
+                const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'pernikahan-ikrm-fitrii.ics';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+                showToast('Agenda ditambahkan ke kalender (.ics)');
+            });
+
+                    });
+    </script>
+
+<script>
+(()=>{
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const layers=[];
+document.querySelectorAll('section').forEach((sec,n)=>{
+  const bg=document.createElement('div');
+  bg.className='plx '+(sec.classList.contains('islamic-pattern')?'islamic-pattern':'islamic-pattern-dark');
+  sec.prepend(bg); layers.push([sec,bg,.28,0]);
+  for(let i=0;i<9;i++){
+    const o=document.createElement('span'); o.className='orb'; o.textContent=i%3?'✦':'❁';
+    o.style.cssText=`left:${(i*37+n*13)%94}%;top:${(i*23+7)%95}%;font-size:${12+(i%4)*9}px;opacity:${.25+(i%3)*.2}`;
+    sec.prepend(o); layers.push([sec,o,-.15-(i%3)*.18,(i%3+1)*9]);
+  }
+});
+let mx=0,my=0,wait=false;
+function draw(){wait=false; if(calm)return;
+  layers.forEach(([sec,el,speed,depth])=>{const r=sec.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight)return;
+    const d=r.top+r.height/2-innerHeight/2, lim=r.height*.3;
+    const y=Math.max(-lim,Math.min(lim,-d*speed));
+    el.style.transform=`translate3d(${mx*depth}px,${y+my*depth}px,0)`;});}
+const queue=()=>{if(!wait){wait=true;requestAnimationFrame(draw)}};
+addEventListener('scroll',queue,{passive:true}); addEventListener('resize',queue);
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=e.clientY/innerHeight*2-1;queue()},{passive:true});
+addEventListener('deviceorientation',e=>{if(e.gamma==null)return;mx=Math.max(-1,Math.min(1,e.gamma/25));queue()});
+function petals(x,y,n){if(calm)return;for(let i=0;i<n;i++){const p=document.createElement('i');p.className='petal';document.body.appendChild(p);
+  const dx=(Math.random()-.5)*220,dy=80+Math.random()*220;
+  p.animate([{transform:`translate(${x}px,${y}px)`,opacity:1},{transform:`translate(${x+dx}px,${y+dy}px) rotate(${Math.random()*540}deg)`,opacity:0}],{duration:1400+Math.random()*1200,easing:'ease-out'}).onfinish=()=>p.remove();}}
+addEventListener('click',e=>{const a=e.target.closest('.avatar');
+  if(a){a.classList.remove('hop');void a.offsetWidth;a.classList.add('hop');a.onanimationend=()=>a.classList.remove('hop')}
+  const open=e.target.closest('#open-invitation-btn');
+  petals(e.clientX||innerWidth/2,e.clientY||innerHeight/2,open?40:a?16:6)});
+setInterval(()=>{if(!document.hidden&&!document.body.classList.contains('locked'))petals(Math.random()*innerWidth,-20,1)},900);
+draw();
+})();
+</script>
+
+<div class="alat"><button type="button" id="tema" aria-label="Aktifkan mode gelap">☾</button><button type="button" id="musik" aria-label="Putar musik">▶</button></div>
+<div id="intro"><div class="tirai l"></div><div class="tirai r"></div>
+<div class="amplop"><div class="am-back"></div>
+<div class="surat"><p style="letter-spacing:.2em;font-size:12px">UNDANGAN PERNIKAHAN</p><p style="font:44px 'Great Vibes',cursive;color:#8c6e2f">Ikrm &amp; Fitrii</p><p>14 Maret 2027</p></div>
+<div class="am-front"></div><div class="flap"></div>
+<button type="button" class="segel" aria-label="Buka amplop">I&amp;F</button></div>
+<p class="petunjuk">SENTUH CAP LILIN</p></div>
+<script>
+(()=>{
+const $=q=>document.querySelector(q), intro=$('#intro'), mb=$('#musik'), tb=$('#tema');
+let ac,out,timer,next=0,step=0,on=false;
+// melodi asli, dibuat langsung oleh browser
+const chords=[[261.6,329.6,392,523.3],[246.9,293.7,392,493.9],[220,261.6,329.6,440],[174.6,261.6,349.2,440]], pola=[0,1,2,3,2,1,2,1];
+function nada(f,t,d,v){const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+function jadwal(){while(next<ac.currentTime+.6){const c=chords[Math.floor(step/8)%4];
+ if(step%8===0)nada(c[0]/2,next,3.2,.16);
+ nada(c[pola[step%8]]*2,next,1.3,.09);step++;next+=.4}}
+function tampil(){mb.textContent=on?'❚❚':'▶';mb.setAttribute('aria-label',on?'Jeda musik':'Putar musik')}
+function putar(){const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+ if(!ac){ac=new C();out=ac.createGain();out.connect(ac.destination)}
+ ac.resume();on=true;next=Math.max(next,ac.currentTime+.05);clearInterval(timer);jadwal();timer=setInterval(jadwal,200);tampil()}
+function jeda(){on=false;clearInterval(timer);if(ac)ac.suspend();tampil()}
+mb.onclick=()=>on?jeda():putar();
+let lanjut=false;
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&on){lanjut=true;jeda()}else if(!document.hidden&&lanjut){lanjut=false;putar()}});
+tb.onclick=()=>{const d=document.body.classList.toggle('dark');tb.textContent=d?'☀':'☾';tb.setAttribute('aria-label',d?'Aktifkan mode terang':'Aktifkan mode gelap')};
+$('.segel').onclick=()=>{putar();intro.querySelector('.amplop').classList.add('terbuka');
+ setTimeout(()=>{intro.classList.add('buka');const c=$('#cover');c.classList.remove('in-view');void c.offsetWidth;c.classList.add('in-view')},2600);
+ setTimeout(()=>intro.remove(),4700)};
+})();
+</script>
+</body>
+</html>
